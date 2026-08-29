@@ -9,6 +9,12 @@ export * as tokens from './tokens';
 export { Controller, isController, getControllerPrefix } from './decorators/controller';
 export { Get, Post, HttpMethod, RouteDefinition, getRoutes } from './decorators/methods';
 export { Body, Param, Query, ParamType, ParamMetadata, getParamsMetadata } from './decorators/params';
+export {
+  UseGuards,
+  UseInterceptors,
+  getRouteGuards,
+  getRouteInterceptors,
+} from './decorators/use';
 export { buildRoutes, matchRoute, CompiledRoute, RouteMatch } from './router';
 export { Application, ApplicationOptions } from './dispatcher';
 

@@ -2,8 +2,6 @@ import 'reflect-metadata';
 import { Container } from './container';
 import { Application } from './dispatcher';
 import { UserController, WhoamiController } from './example/user.controller';
-import { AuthGuard } from './guards/auth.guard';
-import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { ExceptionFilter } from './filters/exception.filter';
 import { ExecutionContext, Middleware } from './interfaces';
 import { RequestContext } from './context/request-context';
@@ -31,10 +29,11 @@ class RequestLogMiddleware implements Middleware {
  */
 async function bootstrap() {
   const container = new Container();
+  // Лише middleware й фільтр — глобальні. Guard та interceptor кожен контролер
+  // оголошує сам через @UseGuards/@UseInterceptors, тож вони не висять на всіх
+  // маршрутах підряд.
   const app = new Application(container, [UserController, WhoamiController], {
     middlewares: [new RequestLogMiddleware()],
-    guards: [new AuthGuard()],
-    interceptors: [new LoggingInterceptor()],
     filter: new ExceptionFilter(),
   });
 

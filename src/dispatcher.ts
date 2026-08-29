@@ -19,6 +19,7 @@ import {
 import { ExceptionFilter } from './filters/exception.filter';
 import { ForbiddenError, NotFoundError } from './errors';
 import { ValidationError } from './pipes/zod-validation.pipe';
+import { getRouteGuards, getRouteInterceptors } from './decorators/use';
 
 /**
  * Компоненти циклу, які добудовуються поверх диспетчера. Усі — списки, тож
@@ -108,8 +109,16 @@ export class Application {
         const { route, pathParams } = match;
         ctx = this.makeContext(req, method, url, pathParams, route.controller, route.handlerName);
 
+        // Ефективні guard'и/interceptor'и цього маршруту = глобальні (з опцій) +
+        // прив'язані декораторами @UseGuards/@UseInterceptors на контролері/методі.
+        const guards = [...this.guards, ...getRouteGuards(route.controller, route.handlerName)];
+        const interceptors = [
+          ...this.interceptors,
+          ...getRouteInterceptors(route.controller, route.handlerName),
+        ];
+
         // 2. GUARD — до обробника й до валідації. false -> 403, обробник не викликається.
-        for (const guard of this.guards) {
+        for (const guard of guards) {
           const allowed = await guard.canActivate(ctx);
           if (!allowed) {
             throw new ForbiddenError('Доступ заборонено: не пройдено guard');
@@ -119,7 +128,7 @@ export class Application {
         // 3. INTERCEPTOR (before) → 4. PIPE → 5. HANDLER → INTERCEPTOR (after).
         // Interceptor'и обгортають усе, що всередині next(): читання тіла, pipe,
         // виклик обробника. Тому pipe і handler виконуються ПІСЛЯ interceptor:before.
-        const result = await this.runInterceptors(ctx, async () => {
+        const result = await this.runInterceptors(interceptors, ctx, async () => {
           const needsBody = method !== 'GET' && hasBodyParam(route.params);
           const body = needsBody ? await readJsonBody(req) : undefined;
 
@@ -148,10 +157,11 @@ export class Application {
 
   /** Складає interceptor'и в ланцюг навколо `handler` (перший — найзовнішній). */
   private runInterceptors(
+    interceptors: MiniInterceptor[],
     ctx: ExecutionContext,
     handler: () => Promise<unknown>,
   ): Promise<unknown> {
-    const chain = this.interceptors.reduceRight<() => Promise<unknown>>(
+    const chain = interceptors.reduceRight<() => Promise<unknown>>(
       (next, interceptor) => () => interceptor.intercept(ctx, next),
       handler,
     );

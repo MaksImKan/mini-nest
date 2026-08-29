@@ -2,8 +2,11 @@ import { Injectable } from '../decorators/injectable';
 import { Controller } from '../decorators/controller';
 import { Get, Post } from '../decorators/methods';
 import { Body, Param, Query } from '../decorators/params';
+import { UseGuards, UseInterceptors } from '../decorators/use';
 import { CreateUserDto, CreateUserSchema } from '../dto/create-user.dto';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
+import { AuthGuard } from '../guards/auth.guard';
+import { LoggingInterceptor } from '../interceptors/logging.interceptor';
 import { UsersService } from '../services/users.service';
 
 /**
@@ -14,7 +17,12 @@ import { UsersService } from '../services/users.service';
  * Валідація тіла — на Zod: `@Body(new ZodValidationPipe(CreateUserSchema))`.
  * Pipe спрацює безпосередньо перед передачею аргумента в метод; невалідне тіло
  * перетвориться на 400 у фільтрі.
+ *
+ * Guard і interceptor прив'язані САМЕ до цього контролера через
+ * `@UseGuards`/`@UseInterceptors`, а не глобально на всі маршрути.
  */
+@UseInterceptors(new LoggingInterceptor())
+@UseGuards(new AuthGuard())
 @Controller('users')
 @Injectable()
 export class UserController {
@@ -45,6 +53,8 @@ export class UserController {
  * до сервісу, той — до репозиторія, і найглибший рівень повертає requestId,
  * прочитаний зі сховища. Той самий id клієнт бачить у заголовку `X-Request-Id`.
  */
+@UseInterceptors(new LoggingInterceptor())
+@UseGuards(new AuthGuard())
 @Controller('whoami')
 @Injectable()
 export class WhoamiController {

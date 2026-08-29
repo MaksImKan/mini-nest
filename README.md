@@ -261,7 +261,12 @@ Guard проти interceptor одним реченням: **guard** відпов
 
 - `AuthGuard` (`src/guards/auth.guard.ts`) — перевіряє заголовок `Authorization`.
   Немає заголовка → `canActivate` повертає `false` → **403, обробник не
-  викликається**.
+  викликається**. Прив'язується до маршруту декоратором `@UseGuards(...)`, а не
+  глобально на всі маршрути.
+- `@UseGuards(...)` / `@UseInterceptors(...)` (`src/decorators/use.ts`) — кладуть
+  guard'и/interceptor'и в метадані контролера або методу; диспетчер склеює рівні
+  (контролер + метод) під час запиту. `Application` усе ще приймає й глобальні
+  списки в опціях — ефективний набір = глобальні + прив'язані декоратором.
 - `LoggingInterceptor` (`src/interceptors/logging.interceptor.ts`) — міряє
   тривалість і логує `[<requestId>] METHOD /path — 12.30 ms`.
 - `ZodValidationPipe` (`src/pipes/zod-validation.pipe.ts`) — валідація з ДЗ #7,
@@ -286,6 +291,7 @@ Guard проти interceptor одним реченням: **guard** відпов
 | Файл                                   | Призначення                             |
 | -------------------------------------- | --------------------------------------- |
 | `src/guards/auth.guard.ts`             | перевірка `Authorization`               |
+| `src/decorators/use.ts`                | `@UseGuards` / `@UseInterceptors`       |
 | `src/interceptors/logging.interceptor.ts` | вимірювання тривалості               |
 | `src/pipes/zod-validation.pipe.ts`     | валідація на Zod 4                       |
 | `src/filters/exception.filter.ts`      | мапінг помилок у HTTP                    |

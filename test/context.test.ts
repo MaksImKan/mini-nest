@@ -12,7 +12,7 @@ import { withServer } from './helpers';
  */
 test('ALS: сервіс на два рівні глибше бачить той самий requestId, що й у заголовку', async () => {
   await withServer([WhoamiController], {}, async (base) => {
-    const res = await fetch(`${base}/whoami`);
+    const res = await fetch(`${base}/whoami`, { headers: { authorization: 'Bearer t' } });
     assert.equal(res.status, 200);
 
     const headerId = res.headers.get(REQUEST_ID_HEADER);
@@ -28,7 +28,7 @@ test('X-Request-Id: якщо клієнт надіслав свій — пове
   await withServer([WhoamiController], {}, async (base) => {
     const clientId = 'client-supplied-42';
     const res = await fetch(`${base}/whoami`, {
-      headers: { [REQUEST_ID_HEADER]: clientId },
+      headers: { authorization: 'Bearer t', [REQUEST_ID_HEADER]: clientId },
     });
     assert.equal(res.status, 200);
     assert.equal(res.headers.get(REQUEST_ID_HEADER), clientId);
