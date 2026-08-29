@@ -1,0 +1,23 @@
+{
+  "name": "mini-nest",
+  "version": "0.3.0",
+  "description": "Власний IoC-контейнер + HTTP-шар + повний життєвий цикл запиту у стилі NestJS (part 3: lifecycle)",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "pretest": "npm run build",
+    "test": "node --test dist/test/*.test.js",
+    "start": "npm run build && node dist/src/main.js",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^6.0.0"
+  },
+  "dependencies": {
+    "reflect-metadata": "^0.2.2",
+    "zod": "^4.0.0"
+  }
+}
